@@ -1,19 +1,19 @@
-# Установка и настройка SPC на Windows x64
+# Install and configure SPC on Windows x64
 
-## Подготовка
+## Prerequisites
 
-- Windows x64, сборка 17763 или новее, Windows PowerShell 5.1 x64 и права администратора. Политика PowerShell должна разрешать запуск сценариев пакета.
-- Для WebServer необходим доверенный TLS-сертификат с DNS-именем сервера и назначением Server Authentication. Поместите его в `LocalMachine\My` и предоставьте SYSTEM доступ к закрытому ключу.
-- Для выдачи клиентских сертификатов агентам подготовьте отдельный выпускающий CA в формате PFX с закрытым ключом. Сервер должен доверять цепочке выпускающего CA, а агенты — цепочке TLS-сертификата сервера.
-- Разрешите администраторам доступ к TCP 7443, агентам — к TCP 7228 (HTTPS и HTTP/2). Локальная проверка состояния использует loopback TCP 5226.
+- Windows x64 build 17763 or later, Windows PowerShell 5.1 x64, and local administrator rights. The PowerShell execution policy must allow the installer scripts to run.
+- WebServer requires a trusted TLS certificate that matches the server DNS name and supports Server Authentication. Install it in `LocalMachine\My` and grant SYSTEM access to its private key.
+- To issue agent client certificates, prepare a separate issuing CA in PFX format with its private key. The server must trust the issuing CA chain, and agents must trust the server's TLS certificate chain.
+- Allow administrators to reach TCP 7443 and agents to reach TCP 7228 (HTTPS with HTTP/2). The local health check uses TCP 5226 on loopback.
 
-## WebServer
+## Install WebServer
 
-1. Скачайте установщик Windows x64 и его SHA-256 из одного [выпуска](https://github.com/d0codesoft/SPC-Releases/releases). Команда `Get-FileHash -Algorithm SHA256 -LiteralPath '<путь к EXE>'` вычисляет контрольную сумму для сравнения.
-2. Запустите установщик с повышенными правами. Выберите **WebServer** и **Production**. Укажите DNS-имя, порты и отпечаток TLS-сертификата. Для регистрации агентов укажите PFX выпускающего CA и используйте защищённый ввод пароля.
-3. Выполните `Get-Service SPC.WebServer` и откройте `https://spc.example.com:7443/`, подставив имя своего сервера.
+1. Download the Windows x64 installer and its SHA-256 checksum from the same [release](https://github.com/d0codesoft/SPC-Releases/releases). Run `Get-FileHash -Algorithm SHA256 -LiteralPath '<path to EXE>'` and compare the result with the published checksum.
+2. Run the installer with administrator rights. Select **WebServer** and **Production**. Enter the DNS name, ports, and TLS certificate thumbprint. If you plan to enroll agents, specify the issuing CA PFX and use the installer's protected password input.
+3. Run `Get-Service SPC.WebServer` to check the service. Open `https://spc.example.com:7443/`, replacing the example hostname with your server's DNS name.
 
-Для первого входа используйте учётную запись admin. Начальный пароль портала хранится в защищённом хранилище машины. Штатный скрипт возвращает его в виде `SecureString` в повышенной сессии PowerShell.
+Use the `admin` account for the initial sign-in. The initial password is stored in protected storage on the server. The installed script retrieves it as a `SecureString` from an elevated PowerShell session.
 
 ```powershell
 $metadata = Get-ItemProperty 'HKLM:\Software\SPC\Installer'
@@ -21,29 +21,29 @@ $config = Join-Path $metadata.DataRoot 'Deployment\installer-deployment.json'
 $portalPassword = & "$($metadata.PackagePath)\Scripts\Get-DeploymentAdminPassword.ps1" -ConfigurationFile $config
 ```
 
-## Agent
+## Install and enroll an agent
 
-1. Настройте активный tenant на сервере. Для создания tenant добавьте в массив `AgentEnrollment:Tenants` запись с полями `Id` (уникальный GUID) и `Name`. Перезапустите WebServer.
-2. В портале откройте `/agents/new`, выберите tenant и создайте одноразовое приглашение.
-3. На целевой машине запустите установщик с повышенными правами, выберите **Agent** и укажите адрес вида `https://spc.example.com:7228`. При отложенной регистрации служба остаётся остановленной с ручным запуском. Для завершения создайте защищённый файл приглашения на этой же машине и повторите установку.
+1. Configure an active tenant on the server. To create one, add an entry with an `Id` (a unique GUID) and a `Name` to the `AgentEnrollment:Tenants` array. Restart WebServer.
+2. In the web portal, open `/agents/new`, select a tenant, and create a one-time invitation.
+3. On the target machine, run the installer with administrator rights, select **Agent**, and enter the agent endpoint, such as `https://spc.example.com:7228`. If you defer enrollment, the service remains stopped and is set to manual startup. To complete enrollment, create a protected invitation file on that machine and rerun the installer.
 
 ```powershell
 $metadata = Get-ItemProperty 'HKLM:\Software\SPC\Installer'
 $secretFile = Join-Path $metadata.DataRoot 'InstallerInput\enrollment.protected'
-$token = Read-Host 'Одноразовое приглашение' -AsSecureString
+$token = Read-Host 'One-time enrollment invitation' -AsSecureString
 & "$($metadata.BridgePath)\Protect-InstallerSecret.ps1" -OutputPath $secretFile -EnrollmentToken $token
 $token.Dispose()
 ```
 
-Helper ограничивает права доступа к каталогу назначения. Используйте отдельный каталог. Передайте путь к файлу повторному запуску установщика через `/SPC_SECRET_FILE`. Выполните `Get-Service SPC.Agent` и убедитесь в портале, что агент подключён и передаёт данные.
+Use a dedicated output directory because the helper restricts access to it. Pass the protected file path to the installer using `/SPC_SECRET_FILE`. Run `Get-Service SPC.Agent`, then verify in the portal that the agent is connected and reporting data.
 
-Для установки **Credential Provider** агент должен быть зарегистрирован и запущен. Подтвердите установку компонента отдельно. Проверьте сценарии входа, разблокировки и RDP на тестовой машине с резервным способом входа.
+To install **Credential Provider**, enroll and start the agent first, then explicitly approve the component in the installer. Verify sign-in, unlock, and RDP on a test machine with an alternative way to sign in.
 
-## Настройки, диагностика и обновление
+## Configuration, diagnostics, and upgrades
 
-- Настройки WebServer доступны в портале по пути `/server-settings`. Изменение сетевых слушателей требует перезапуска службы.
-- При стандартной установке рабочие JSON находятся в `C:\ProgramData\SPC\WebServer\Config` и `C:\ProgramData\SPC\Agent\Config`. Храните пароли, токены и ключи в защищённом хранилище.
-- Журналы находятся в `C:\ProgramData\SPC\Logs\Installer` и `C:\ProgramData\SPC\Logs\WebServer`. События агента записываются в журнал Windows **Application**.
-- Перед обновлением прочитайте примечания к выпуску и сохраните резервную копию настроек, баз данных и защищённых данных. Затем выберите обновление при запуске установщика нового выпуска.
+- Open `/server-settings` in the web portal to manage WebServer settings. Restart the service after changing network listeners.
+- With the default installation paths, the active JSON configuration files are under `C:\ProgramData\SPC\WebServer\Config` and `C:\ProgramData\SPC\Agent\Config`. Keep passwords, tokens, and private keys in protected storage.
+- Installer and WebServer logs are under `C:\ProgramData\SPC\Logs\Installer` and `C:\ProgramData\SPC\Logs\WebServer`. Agent events appear in the Windows **Application** event log.
+- Before upgrading, read the release notes and back up the configuration, databases, and protected data. Run the new installer and choose to upgrade the existing installation.
 
-[Описание системы](overview.md) · [К началу](../README.md)
+[System overview](overview.md) · [Home](../README.md)

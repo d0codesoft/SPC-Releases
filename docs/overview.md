@@ -1,14 +1,14 @@
-# Описание SPC
+# SPC system overview
 
-| Компонент | Назначение |
+| Component | Purpose |
 | --- | --- |
-| WebServer и веб-портал | Управление агентами, просмотр событий и оповещений, аудит административных изменений |
-| Agent | Сбор метрик и событий на управляемых машинах, применение политик |
-| Windows Credential Provider | Дополнительная проверка при входе с консоли, через RDP и при разблокировке Windows |
-| Мобильное приложение | Мониторинг серверов и работа с доступными пользователю операциями |
+| WebServer and web portal | Manage agents, review events and alerts, and audit administrative changes |
+| Agent | Collect metrics and events from managed machines and enforce policies |
+| Windows Credential Provider | Require an additional verification step for console sign-in, RDP sign-in, and Windows unlock |
+| Mobile app | Monitor servers and perform operations allowed by the user's permissions |
 
-Портал показывает доступность агентов, загрузку CPU, использование памяти и место на дисках. Для Windows доступны инвентаризация учётных записей, политики доступа SPC и управление RDP. Для защиты входа можно настроить TOTP или Telegram. Набор операций зависит от платформы, установленных компонентов и прав пользователя.
+The portal displays agent availability, CPU load, memory usage, and free disk space. On Windows, administrators can also inventory user accounts, manage SPC access policies, and control Remote Desktop. Sign-in policies can use TOTP or Telegram as a second factor. Available operations depend on the platform, installed components, and user permissions.
 
-Сервер и агент по умолчанию используют SQLite. После регистрации агент аутентифицируется с помощью индивидуального клиентского сертификата и короткоживущих токенов.
+The server and agent use SQLite by default. After enrollment, each agent authenticates with its own client certificate and short-lived tokens.
 
-[Установка и настройка](install-windows.md) · [К началу](../README.md)
+[Installation and configuration](install-windows.md) · [Home](../README.md)

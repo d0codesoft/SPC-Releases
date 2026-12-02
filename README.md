@@ -1,9 +1,9 @@
 # SPC Releases
 
-SPC — система централизованного мониторинга серверов и управления доступом пользователей Windows.
+SPC is a centralized system for server monitoring and Windows user access management.
 
-- [Релизы и загрузки](https://github.com/d0codesoft/SPC-Releases/releases)
-- [Описание системы](docs/overview.md)
-- [Установка и настройка Windows x64](docs/install-windows.md)
+- [Releases and downloads](https://github.com/d0codesoft/SPC-Releases/releases)
+- [System overview](docs/overview.md)
+- [Installation and configuration on Windows x64](docs/install-windows.md)
 
-Состав пакетов и особенности обновления указываются в примечаниях к выпуску.
+See the release notes for package contents and upgrade instructions specific to each version.
