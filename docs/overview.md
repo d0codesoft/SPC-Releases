@@ -1,14 +1,19 @@
 # SPC system overview
 
-| Component | Purpose |
-| --- | --- |
-| WebServer and web portal | Manage agents, review events and alerts, and audit administrative changes |
-| Agent | Collect metrics and events from managed machines and enforce policies |
-| Windows Credential Provider | Require an additional verification step for console sign-in, RDP sign-in, and Windows unlock |
-| Mobile app | Monitor servers and perform operations allowed by the user's permissions |
+Power Service Control (SPC) gives administrators a central view of managed servers, security events, and Windows access policies.
 
-The portal displays agent availability, CPU load, memory usage, and free disk space. On Windows, administrators can also inventory user accounts, manage SPC access policies, and control Remote Desktop. Sign-in policies can use TOTP or Telegram as a second factor. Available operations depend on the platform, installed components, and user permissions.
+## What you can do with SPC
 
-The server and agent use SQLite by default. After enrollment, each agent authenticates with its own client certificate and short-lived tokens.
+- **Monitor servers.** Track agent availability, CPU load, memory usage, and available disk space.
+- **Investigate events.** Review collected events and alerts in the web portal, configure responses, and audit administrative changes.
+- **Manage Windows access.** Inventory user accounts, apply access policies, and manage Remote Desktop settings and sessions.
+- **Protect Windows sign-in.** Use the optional Windows Credential Provider to require a second factor for console sign-in, RDP sign-in, or workstation unlock. Supported methods include TOTP and Telegram.
+- **Monitor from a mobile device.** Use the mobile app to view server status and perform the operations allowed by your permissions.
+
+## How it works
+
+SPC WebServer hosts the administration portal and receives data from enrolled agents. The agent runs on each managed machine, collects metrics and events, and applies the policies available for that platform. After enrollment, each agent authenticates with its own client certificate and short-lived tokens. The server and agent use SQLite by default.
+
+The Windows MSI and Ubuntu DEB install SPC Agent. A running SPC WebServer is required for enrollment and centralized management. The Windows Credential Provider is a separate component.
 
 [Installation and configuration](install-windows.md) · [Home](../README.md)

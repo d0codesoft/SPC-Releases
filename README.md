@@ -1,6 +1,6 @@
 # SPC Releases
 
-SPC is a centralized system for server monitoring and Windows user access management.
+Power Service Control (SPC) monitors servers, collects security events, and helps administrators manage Windows sign-in and Remote Desktop access from a central web portal.
 
 - [Releases and downloads](https://github.com/d0codesoft/SPC-Releases/releases)
 - [System overview](docs/overview.md)
